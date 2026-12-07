@@ -1,0 +1,4 @@
+<resources>
+    <string name="app_name">Pausa</string>
+    <string name="accessibility_desc">Permite que o Pausa saiba qual app está aberto para aplicar seus limites e o Modo Foco. Nenhum conteúdo da tela é lido e nada sai do aparelho.</string>
+</resources>
