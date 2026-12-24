@@ -1,1 +1,1 @@
-# Nada especial: o app não usa reflexão própria.
+-keep class com.denlide.pausa.data.** { *; }

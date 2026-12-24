@@ -2,12 +2,19 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools">
 
-    <!-- Sem INTERNET: nenhum dado consegue sair do aparelho. -->
-    <uses-permission
-        android:name="android.permission.PACKAGE_USAGE_STATS"
-        tools:ignore="ProtectedPermissions" />
+    <!-- Ler o tempo de uso de cada app (o usuário concede em Ajustes > Acesso ao uso) -->
+    <uses-permission android:name="android.permission.PACKAGE_USAGE_STATS" tools:ignore="ProtectedPermissions" />
+    <!-- Abrir a tela de pausa por cima do app que estourou o limite (não é "configuração restrita") -->
+    <uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW" />
+    <!-- O vigia que roda em primeiro plano e volta sozinho depois de reiniciar o celular -->
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_SPECIAL_USE" />
+    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
+    <uses-permission android:name="android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS" />
+    <!-- Aviso "relatório do mês pronto" -->
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
 
+    <!-- Listar os apps instalados que aparecem na gaveta -->
     <queries>
         <intent>
             <action android:name="android.intent.action.MAIN" />
@@ -22,19 +29,15 @@
     <application
         android:name=".PausaApp"
         android:allowBackup="false"
-        android:dataExtractionRules="@xml/no_backup"
-        android:fullBackupContent="false"
         android:icon="@mipmap/ic_launcher"
         android:roundIcon="@mipmap/ic_launcher"
         android:label="@string/app_name"
         android:supportsRtl="true"
-        android:theme="@style/Theme.Pausa"
-        tools:targetApi="36">
+        android:theme="@style/Theme.Pausa">
 
         <activity
             android:name=".ui.MainActivity"
             android:exported="true"
-            android:launchMode="singleTask"
             android:windowSoftInputMode="adjustResize">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
@@ -42,24 +45,45 @@
             </intent-filter>
         </activity>
 
+        <!-- Tela de bloqueio: abre por cima do app que estourou o limite -->
         <activity
             android:name=".block.BlockActivity"
-            android:excludeFromRecents="true"
             android:exported="false"
+            android:excludeFromRecents="true"
             android:launchMode="singleTask"
-            android:taskAffinity="app.pausa.block" />
+            android:taskAffinity="com.denlide.pausa.block"
+            android:screenOrientation="portrait"
+            tools:ignore="DiscouragedApi,LockedOrientationActivity" />
 
+        <!-- O vigia dos limites: confere o app aberto a cada segundo e bloqueia na hora -->
+        <service
+            android:name=".block.GuardService"
+            android:exported="false"
+            android:foregroundServiceType="specialUse">
+            <property
+                android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
+                android:value="Limites de tempo por app escolhidos pelo próprio usuário (bem-estar digital)" />
+        </service>
+
+        <receiver android:name=".block.BootReceiver" android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+                <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
+            </intent-filter>
+        </receiver>
+
+        <!-- Reforço opcional: detecta a troca de app instantaneamente -->
         <service
             android:name=".block.BlockerService"
             android:exported="false"
-            android:label="@string/app_name"
+            android:label="@string/accessibility_label"
             android:permission="android.permission.BIND_ACCESSIBILITY_SERVICE">
             <intent-filter>
                 <action android:name="android.accessibilityservice.AccessibilityService" />
             </intent-filter>
             <meta-data
                 android:name="android.accessibilityservice"
-                android:resource="@xml/accessibility_config" />
+                android:resource="@xml/accessibility_service" />
         </service>
     </application>
 </manifest>

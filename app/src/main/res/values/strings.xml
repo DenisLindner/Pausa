@@ -1,4 +1,5 @@
 <resources>
     <string name="app_name">Pausa</string>
-    <string name="accessibility_desc">Permite que o Pausa saiba qual app está aberto para aplicar seus limites e o Modo Foco. Nenhum conteúdo da tela é lido e nada sai do aparelho.</string>
+    <string name="accessibility_label">Pausa · bloqueio de apps</string>
+    <string name="accessibility_description">O Pausa usa este serviço apenas para saber qual app está aberto na tela e mostrar a tela de pausa quando o limite diário dele acabar. Nenhum conteúdo da tela é lido, guardado ou enviado.</string>
 </resources>

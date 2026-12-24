@@ -1,12 +1,22 @@
 # Pausa
 
-Monitor de tempo de tela e bloqueador de apps para Android, **100% local**.
-Sem permissão de internet, sem conta, sem anúncios e sem backup em nuvem: seus dados nunca saem do celular.
+**Limites de tempo por app, uma tela de pausa que faz você querer parar e um relatório mensal do seu uso do celular.** Tudo no aparelho, sem internet e sem conta.
 
-![Android 10+](https://img.shields.io/badge/Android-10%2B-3DDC84?logo=android&logoColor=white)
+![Android 9+](https://img.shields.io/badge/Android-9%2B-3DDC84?logo=android&logoColor=white)
 ![Kotlin](https://img.shields.io/badge/Kotlin-2.2-7F52FF?logo=kotlin&logoColor=white)
 ![Jetpack Compose](https://img.shields.io/badge/Jetpack%20Compose-Material%203-4285F4)
-![Licença MIT](https://img.shields.io/badge/licen%C3%A7a-MIT-8B7CFF)
+![Licença MIT](https://img.shields.io/badge/licen%C3%A7a-MIT-C8A96A)
+
+<p align="center">
+  <img src="docs/screenshots/hoje.png" width="270" alt="Tela Hoje: anel com o tempo de tela do dia">
+  <img src="docs/screenshots/limites.png" width="270" alt="Tela Limites: blocos de tempo por app">
+  <img src="docs/screenshots/pausa.png" width="270" alt="Tela de pausa com respiração guiada e citação">
+</p>
+<p align="center">
+  <img src="docs/screenshots/semana.png" width="270" alt="Últimos 7 dias e apps de hoje">
+  <img src="docs/screenshots/editor.png" width="270" alt="Editor de limite com régua">
+  <img src="docs/screenshots/relatorio.png" width="270" alt="Relatório mensal">
+</p>
 
 ---
 
@@ -14,33 +24,47 @@ Sem permissão de internet, sem conta, sem anúncios e sem backup em nuvem: seus
 
 | Área | O que faz |
 |---|---|
-| **Hoje** | Tempo de tela total, anel por app, desbloqueios, aberturas, hora de pico e uso hora a hora. Permite navegar pelos dias anteriores. |
-| **Histórico** | Visões de semana, mês, trimestre, semestre e ano. Mostra a variação em relação ao período anterior (no total e por app), o dia mais intenso, o mais leve e a média por dia da semana. |
-| **Resumo mensal** | Compara cada mês com os 5 anteriores. Envia uma notificação no início do mês, e cita o trimestre ou o semestre quando eles terminam. |
-| **Retrospectiva anual** | Resumo do ano em stories, no estilo Spotify Wrapped: horas totais, app do ano, top 5, mês a mês, dia da semana, desbloqueios e comparação com o ano anterior. Aparece em dezembro e janeiro, e pode ser aberta a qualquer momento pela visão "Ano". |
-| **Limites** | Limite diário por app, com aviso 5 minutos antes e tela de bloqueio quando o tempo acaba. |
-| **Foco** | Bloqueio imediato (25 min, 1 h, 2 h ou sem prazo) ou por agendamento (dias da semana e horário, inclusive atravessando a meia-noite). |
-| **Tela de bloqueio** | Exibe uma citação de um pensador sobre hábito, vício e tempo, como Sêneca, Epicteto, Jung ou Pascal. |
-| **Navegadores** | Aparecem só com o tempo total de uso. O Pausa não lê nem guarda os sites visitados. |
-| **Detalhe do app** | Gráfico de 7 dias, média diária, limite e inclusão no Foco. |
-| **Exportar** | Histórico completo em CSV, salvo onde você escolher. |
+| **Hoje** | Anel com o tempo de tela do dia em relação à sua meta, desbloqueios, quantas vezes um limite te segurou e o app mais usado. Gráfico dos últimos 7 dias (toque numa barra para ver o valor) e a lista dos apps de hoje com o progresso de cada limite. |
+| **Limites** | Blocos de tempo diários por app, como *Instagram: 15 min por dia*. A régua vai de 5 min a 4 h, com atalhos prontos, sugestões de redes sociais e streaming instaladas, e a lista de apps ordenada pelo uso de hoje. O contador zera à meia-noite. |
+| **Tela de pausa** | Aparece quando o tempo acaba. Traz uma respiração guiada, uma de 25 citações (Sêneca, Marco Aurélio e outros), o seu "porquê" escrito por você e quanto aquele ritmo representa num ano: *"121 horas por ano no Instagram, 5 dias inteiros da sua vida"*. |
+| **Mais 5 minutos** | Segure o botão por 3 segundos para ganhar 5 minutos, uma vez por dia por app. O **modo rígido** tira essa opção. |
+| **Relatório mensal** | Total e média do mês, uma comparação em perspectiva ("você passou 1,9 dias inteiros com o celular na mão"), gráfico dia a dia, dias na meta, fim de semana contra dias úteis, o dia mais leve e o mais intenso, e o ranking dos apps. No início de cada mês chega uma notificação com o resumo do mês anterior. |
+| **Ajustes** | Meta diária de tela, modo rígido, o seu "porquê" e o estado de cada permissão, com atalho direto para ativar. |
+
+## Como funciona o bloqueio
+
+O Pausa **não depende da Acessibilidade nem das opções de desenvolvedor**. Ele usa um vigia próprio:
+
+```
+serviço em primeiro plano (notificação discreta "Seus limites estão ativos")
+  └─ com a tela ligada, a cada ~1 s lê os eventos do UsageStatsManager
+       └─ app limitado em primeiro plano?
+            ├─ tempo usado = uso do dia (recalculado a cada 30 s) + tempo desde que abriu
+            ├─ falta 1 min  ─► aviso rápido na tela
+            └─ acabou       ─► abre a tela de pausa por cima do app
+```
+
+- A tela de pausa abre por cima de qualquer app graças à permissão **Aparecer sobre outros apps**.
+- Com a tela desligada, o vigia para de consultar e não gasta bateria.
+- Ele volta sozinho depois de reiniciar o celular ou atualizar o app.
+- A **Acessibilidade** continua disponível como acelerador opcional, que detecta a troca de app na hora. Não é obrigatória.
+
+O tempo de uso vem dos eventos brutos do `UsageStatsManager`, pelo mesmo princípio do Bem-estar digital. Launchers e a interface do sistema não contam. O Android guarda esses eventos por poucos dias, então o Pausa salva um resumo diário num banco local (Room) a cada 4 horas e sempre que o app abre. Assim os relatórios mensais não se perdem.
 
 ## Privacidade
 
-- O app **não declara a permissão `INTERNET`**, então não consegue enviar dados para lugar nenhum. Para conferir no APK:
+- O app **não declara a permissão `INTERNET`**, então não consegue enviar nada para lugar nenhum. Para conferir no APK:
   ```bash
   aapt2 dump permissions app/build/outputs/apk/release/app-release.apk
   ```
-- O backup está desligado (`allowBackup="false"`) e as regras de extração excluem tudo. Nada vai para o backup do Google nem é copiado entre aparelhos.
-- O serviço de acessibilidade só recebe **qual app** está em primeiro plano. Ele não lê o conteúdo da tela, textos, URLs nem notificações.
-- O app não tem SDKs de terceiros, analytics nem crash reporting.
-
-Os detalhes estão em [docs/PRIVACIDADE.md](docs/PRIVACIDADE.md).
+- Sem conta, anúncios, analytics nem SDKs de terceiros.
+- O backup está desligado (`allowBackup="false"`): os dados não vão para a nuvem.
+- O Pausa só sabe **qual app** está aberto e por quanto tempo. Ele não lê o conteúdo da tela, mensagens nem notificações.
 
 ## Requisitos
 
-- Android 10 (API 29) ou mais recente.
-- Para compilar: JDK 17+ e Android SDK com a plataforma 36. O Gradle wrapper já vem no repositório.
+- Celular com Android 9 (API 28) ou mais novo.
+- Para compilar: JDK 17+ e o Android SDK com a plataforma 36. O Gradle wrapper já vem no repositório.
 
 ## Compilar e instalar
 
@@ -53,40 +77,49 @@ echo "sdk.dir=$HOME/Android/Sdk" > local.properties   # caminho do seu Android S
 adb install -r app/build/outputs/apk/release/app-release.apk
 ```
 
-O build de release passa pelo R8 e fica com cerca de 3 MB. Como é um app pessoal instalado por sideload, ele é assinado com a chave de debug local. Para distribuir, configure sua própria `signingConfig` em `app/build.gradle.kts`.
+Também dá para copiar o APK para o celular e abrir. É preciso permitir "instalar apps desconhecidos".
 
-## Primeiro uso no celular
+Rodar os testes:
 
-1. Abra o Pausa e toque em **Permitir acesso ao uso**.
-2. Em **Ajustes → Serviço de bloqueio**, ative o Pausa em Acessibilidade. Isso é necessário para os limites e o Foco.
-   - Se aparecer **"Configuração restrita"** (Android 13+, em apps instalados fora da Play Store), vá em Info do app → ⋮ → **Permitir configurações restritas** e tente de novo.
-3. Permita as notificações. Elas são usadas para o aviso de 5 minutos e para os resumos.
-4. Em alguns fabricantes (Samsung, Xiaomi etc.), desative a otimização de bateria do Pausa para o sistema não encerrar o serviço.
+```bash
+./gradlew testDebugUnitTest
+```
 
-## Como funciona
+> O build de release passa pelo R8 e fica com cerca de 3 MB. Como é um app pessoal instalado por sideload, ele é assinado com a chave de debug local. Para distribuir, configure sua própria `signingConfig` em `app/build.gradle.kts`.
 
-- **Tempo de uso**: calculado a partir dos eventos brutos do `UsageStatsManager`, com o mesmo princípio do Bem-estar digital. Launchers e a interface do sistema são ignorados.
-- **Histórico ilimitado**: o Android guarda os eventos por cerca de 7 dias. O Pausa salva um resumo diário em SQLite local, sincronizado pelo WorkManager a cada 6 horas e sempre que o app abre. Assim o histórico cresce sem limite.
-- **Bloqueio**: quando um app limitado ou bloqueado vem para a frente, o serviço de acessibilidade volta para a tela inicial e abre a tela de bloqueio. Um timer reavalia o app no momento exato em que o limite acaba, mesmo que você continue usando o app.
+## Primeiro uso
 
-A arquitetura completa está em [docs/ARQUITETURA.md](docs/ARQUITETURA.md).
+Na primeira abertura, o Pausa pede, uma de cada vez:
+
+1. **Acesso ao uso:** para medir o tempo em cada app.
+2. **Aparecer sobre outros apps:** para a tela de pausa abrir por cima do app bloqueado.
+3. **Bateria sem restrições:** para o sistema não encerrar o vigia. É importante na Samsung, Xiaomi e outros fabricantes que fecham apps em segundo plano.
+4. **Notificações:** para o aviso do relatório mensal.
+
+Nenhuma delas exige as opções de desenvolvedor ou o computador. Se alguma for desligada depois, a tela de Limites mostra um aviso com atalho para reativar.
 
 ## Estrutura
 
 ```
-app/src/main/java/app/pausa/
-├── PausaApp.kt      Application, WorkManager e notificações
-├── block/           Serviço de acessibilidade e tela de bloqueio
-├── data/            Leitura de uso, SQLite, configurações, análises e citações
-└── ui/              Tema, componentes, diálogos e telas (Compose)
-    └── screens/
+app/src/main/java/com/denlide/pausa/
+├── PausaApp.kt      Application, canais de notificação e agendamento
+├── block/           Vigia em primeiro plano, tela de pausa, religar no boot
+│                    e acessibilidade opcional
+├── data/            Room (limites, uso diário, pausas), leitura do UsageStats,
+│                    preferências, lista de apps e citações
+├── work/            SnapshotWorker: resumo diário e notificação do relatório
+└── ui/              Activity, ViewModel, tema, componentes e telas (Compose)
+    ├── components/
+    ├── screens/     Hoje, Limites, Relatórios e Ajustes
+    └── theme/
 ```
 
 ## Stack
 
-Kotlin 2.2, Jetpack Compose (Material 3), Navigation Compose, WorkManager, SQLite (`SQLiteOpenHelper`) e Coroutines/Flow.
-O app não usa injeção de dependência, Room nem bibliotecas de gráficos. Os gráficos são desenhados com `Canvas`.
+Kotlin 2.2, Jetpack Compose (Material 3), Room, WorkManager e Coroutines/Flow. Os gráficos, o anel e a régua são desenhados com `Canvas`, sem bibliotecas de gráficos. A tipografia usa [Instrument Serif](https://github.com/Instrument/instrument-serif) nos títulos e números e [Inter](https://github.com/rsms/inter) no texto.
 
 ## Licença
 
-[MIT](LICENSE) © 2026 Denis Lindner
+Código sob a [licença MIT](LICENSE) © 2026 Denis Lindner.
+
+As fontes Instrument Serif e Inter são distribuídas sob a SIL Open Font License 1.1. Os textos das licenças estão em [`docs/fontes/`](docs/fontes).
